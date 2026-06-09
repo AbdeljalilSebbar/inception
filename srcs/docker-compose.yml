@@ -1,0 +1,75 @@
+services: #this is the services means the containers
+# first lunch mariadb
+  mariadb:
+    build: requirements/mariadb
+    restart: always
+    expose:
+      - 3306
+    environment:
+      - MYSQL_DATABASE=${DATABASE_NAME}
+      - MYSQL_USER=${USER}
+      - MYSQL_PASSWORD=${USER_PASS}
+      - MYSQL_ROOT_PASSWORD=${ROOT_PASS}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - network_me
+    deploy:
+      restart_policy:
+        condition: on-failure
+# second lunch wordpress
+  wordpress:
+    depends_on:
+      - mariadb
+    build: requirements/wordpress
+    restart: always
+    expose:
+      - 9000
+    volumes:
+      - wordpress_data:/var/www/html
+    environment:
+      WORDPRESS_DB_HOST: mariadb:3306
+      WORDPRESS_DB_USER: USER
+      WORDPRESS_DB_PASSWORD: USER_PASS
+      WORDPRESS_DB_NAME: DATABASE_NAME
+    networks:
+      - network_me
+    deploy:
+      restart_policy:
+        condition: on-failure
+# last lunch nginx
+  nginx:
+    depends_on:
+      - wordpress
+    build: requirements/nginx
+    restart: always
+    volumes:
+      - wordpress_data:/var/www/html
+    ports:
+      - "443:443"
+    networks:
+      - network_me
+    deploy:
+      restart_policy:
+        condition: on-failure
+
+# volumes define path
+volumes:
+  mariadb_data: 
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device:
+        /home/abdsebba/Desktop/mariadb_backup
+  wordpress_data: 
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/abdsebba/Desktop/wordpress_backup
+
+# network type
+networks:
+  network_me:
+    driver: bridge

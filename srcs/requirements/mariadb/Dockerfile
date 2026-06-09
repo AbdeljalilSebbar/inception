@@ -1,11 +1,13 @@
 FROM debian:bookworm
 
-RUN apt update && apt upgrade -y
+RUN apt-get update && apt-get upgrade -y &&\
+    apt-get install mariadb-server mariadb-client -y 
 
-RUN apt install mariadb-server mariadb-client -y \
-    sudo apt install php8.2-fpm php8.2-mysql php8.2-cli php8.2-curl php8.2-zip php8.2-xml -y
+COPY /conf/maria.cnf /etc/mysql/mariadb.conf.d/maria.cnf
 
-RUN chmod +x monitoreMariadb.sh
+COPY monitoreMariadb.sh /monitoreMariadb.sh
 
-CMD bash monitoreNginx.sh
+RUN mkdir -p /run/mysqld && chown -R mysql:mysql /run/mysqld &&\
+    chmod +x /monitoreMariadb.sh
 
+ENTRYPOINT [ "/monitoreMariadb.sh" ]
