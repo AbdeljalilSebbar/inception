@@ -7,7 +7,6 @@ COPY /conf/maria.cnf /etc/mysql/mariadb.conf.d/maria.cnf
 
 COPY monitoreMariadb.sh /monitoreMariadb.sh
 
-RUN mkdir -p /run/mysqld && chown -R mysql:mysql /run/mysqld &&\
-    chmod +x /monitoreMariadb.sh
+RUN chmod +x /monitoreMariadb.sh
 
 ENTRYPOINT [ "/monitoreMariadb.sh" ]

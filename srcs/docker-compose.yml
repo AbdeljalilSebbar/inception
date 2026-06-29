@@ -2,14 +2,17 @@ services: #this is the services means the containers
 # first lunch mariadb
   mariadb:
     build: requirements/mariadb
-    restart: always
+    container_name: mariadb_db
+    image: mariadb
     expose:
       - 3306
+    env_file:
+      - .env
     environment:
       - MYSQL_DATABASE=${DATABASE_NAME}
-      - MYSQL_USER=${USER}
-      - MYSQL_PASSWORD=${USER_PASS}
-      - MYSQL_ROOT_PASSWORD=${ROOT_PASS}
+      - MYSQL_USER=${USER_NAME}
+      - MYSQL_PASSWORD=${PASSWORD_USER}
+      - MYSQL_ROOT_PASSWORD=${PASSWORD_ROOT}
     volumes:
       - mariadb_data:/var/lib/mysql
     networks:
@@ -22,16 +25,19 @@ services: #this is the services means the containers
     depends_on:
       - mariadb
     build: requirements/wordpress
-    restart: always
+    container_name: wordpress_page
+    image: wordpress
     expose:
       - 9000
     volumes:
       - wordpress_data:/var/www/html
+    env_file:
+      - .env
     environment:
-      WORDPRESS_DB_HOST: mariadb:3306
-      WORDPRESS_DB_USER: USER
-      WORDPRESS_DB_PASSWORD: USER_PASS
-      WORDPRESS_DB_NAME: DATABASE_NAME
+      - WORDPRESS_DB_HOST=${DATABASE_HOST}
+      - WORDPRESS_DB_USER=${USER_NAME}
+      - WORDPRESS_DB_PASSWORD=${PASSWORD_USER}
+      - WORDPRESS_DB_NAME=${DATABASE_NAME}
     networks:
       - network_me
     deploy:
@@ -42,7 +48,8 @@ services: #this is the services means the containers
     depends_on:
       - wordpress
     build: requirements/nginx
-    restart: always
+    container_name: nginx_server
+    image: nginx
     volumes:
       - wordpress_data:/var/www/html
     ports:
