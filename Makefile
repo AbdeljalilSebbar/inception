@@ -1,29 +1,45 @@
+NAME        = inception
+
+COMPOSE     = docker compose -f srcs/docker-compose.yml --env-file srcs/.env
+
+DB_DATA     = /home/abdsebba/data/mariadb_backup
+WP_DATA     = /home/abdsebba/data/wordpress_backup
+
 all: up
 
 up:
-	mkdir -p /home/abdsebba/Desktop/mariadb_backup
-	mkdir -p /home/abdsebba/Desktop/wordpress_backup
-	docker compose -f srcs/docker-compose.yml --env-file srcs/.env up -d --build
+	@mkdir -p $(WP_DATA)
+	@mkdir -p $(DB_DATA)
+	@$(COMPOSE) up -d --build
+
+build:
+	@mkdir -p $(WP_DATA)
+	@mkdir -p $(DB_DATA)
+	@$(COMPOSE) build
 
 down:
-	docker compose -f srcs/docker-compose.yml down
+	@$(COMPOSE) down
 
 restart: down up
 
+images:
+	@docker images
+
+volumes:
+	@docker volume ls
+
+networks:
+	@docker network ls
+
 clean:
-	docker compose -f srcs/docker-compose.yml down -v
+	@$(COMPOSE) down -v --remove-orphans
 
+fclean: clean
+	@docker image prune -af
+	@docker builder prune -af
+	@docker volume prune -f
+	@docker network prune -f
 
-.PHONY: up down restart build clean
+re: fclean all
 
-
-#docker compose -f srcs/docker-compose.yml build --no-cache
-
-#docker compose -f srcs/docker-compose.yml --env-file srcs/.env build --no-cache && mkdir -p /home/abdsebba/Desktop/mariadb_backup && mkdir -p /home/abdsebba/Desktop/wordpress_backup && docker compose -f srcs/docker-compose.yml --env-file srcs/.env up -d
-
-# clean cache
-#		docker builder prune -a
-# list cache
-#		docker buildx du
-# delete volumes
-#		docker system prune -a --volumes
+.PHONY: all up build down restart images volumes networks clean fclean re

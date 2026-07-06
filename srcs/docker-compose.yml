@@ -1,18 +1,12 @@
-services: #this is the services means the containers
-# first lunch mariadb
+services:
   mariadb:
     build: requirements/mariadb
-    container_name: mariadb_db
+    container_name: mariadb
     image: mariadb
     expose:
       - 3306
     env_file:
       - .env
-    environment:
-      - MYSQL_DATABASE=${DATABASE_NAME}
-      - MYSQL_USER=${USER_NAME}
-      - MYSQL_PASSWORD=${PASSWORD_USER}
-      - MYSQL_ROOT_PASSWORD=${PASSWORD_ROOT}
     volumes:
       - mariadb_data:/var/lib/mysql
     networks:
@@ -20,12 +14,11 @@ services: #this is the services means the containers
     deploy:
       restart_policy:
         condition: on-failure
-# second lunch wordpress
   wordpress:
     depends_on:
       - mariadb
     build: requirements/wordpress
-    container_name: wordpress_page
+    container_name: wordpress
     image: wordpress
     expose:
       - 9000
@@ -33,22 +26,16 @@ services: #this is the services means the containers
       - wordpress_data:/var/www/html
     env_file:
       - .env
-    environment:
-      - WORDPRESS_DB_HOST=${DATABASE_HOST}
-      - WORDPRESS_DB_USER=${USER_NAME}
-      - WORDPRESS_DB_PASSWORD=${PASSWORD_USER}
-      - WORDPRESS_DB_NAME=${DATABASE_NAME}
     networks:
       - network_me
     deploy:
       restart_policy:
         condition: on-failure
-# last lunch nginx
   nginx:
     depends_on:
       - wordpress
     build: requirements/nginx
-    container_name: nginx_server
+    container_name: nginx
     image: nginx
     volumes:
       - wordpress_data:/var/www/html
@@ -59,24 +46,19 @@ services: #this is the services means the containers
     deploy:
       restart_policy:
         condition: on-failure
-
-# volumes define path
 volumes:
   mariadb_data: 
     driver: local
     driver_opts:
       type: none
       o: bind
-      device:
-        /home/abdsebba/Desktop/mariadb_backup
+      device: /home/abdsebba/data/mariadb_backup
   wordpress_data: 
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /home/abdsebba/Desktop/wordpress_backup
-
-# network type
+      device: /home/abdsebba/data/wordpress_backup
 networks:
   network_me:
     driver: bridge
